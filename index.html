@@ -1,0 +1,1261 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>你适合在哪座城市工作与生活 · 城市适配测试</title>
+<link rel="preconnect" href="https://miaoda.feishu.cn" />
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@500;700;900&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" />
+<style>
+  :root{
+    --ink:#1d2422;
+    --muted:#6d786f;
+    --faint:#98a29a;
+    --line:#e7e0d3;
+    --paper:#fbf8f2;
+    --accent:#1f5f4f;
+    --accent-soft:#e6f0ea;
+    --warm:#c86a3c;
+    --warm-soft:#fbeee5;
+    --radius:22px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Noto Sans SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+    color:var(--ink);
+    background:var(--paper);
+    line-height:1.7;
+    -webkit-font-smoothing:antialiased;
+  }
+  .bg{
+    position:fixed;inset:0;z-index:-1;pointer-events:none;
+    background:
+      radial-gradient(60% 48% at 12% -2%, #ffead9 0%, rgba(255,234,217,0) 62%),
+      radial-gradient(52% 45% at 88% 6%, #dfeef0 0%, rgba(223,238,240,0) 62%),
+      radial-gradient(70% 60% at 50% 106%, #ece8f6 0%, rgba(236,232,246,0) 66%);
+  }
+  .wrap{max-width:880px;margin:0 auto;padding:0 22px}
+  .view{display:none}
+  .view.on{display:block;animation:fadeUp .45s ease both}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+  h1,h2,h3{font-family:"Noto Serif SC",Georgia,"Songti SC",serif;font-weight:700;letter-spacing:.01em;margin:0}
+  p{margin:0}
+  .eyebrow{
+    font-size:11.5px;letter-spacing:.32em;text-transform:uppercase;color:var(--faint);
+    font-weight:500;
+  }
+
+  /* ===== 封面 ===== */
+  .cover{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:76px 0 56px}
+  .cover h1{font-size:clamp(30px,6.2vw,54px);line-height:1.28;margin:18px 0 20px;font-weight:900}
+  .cover h1 em{font-style:normal;color:var(--accent);position:relative;white-space:nowrap;isolation:isolate}
+  .cover h1 em::after{
+    content:"";position:absolute;left:0;right:0;bottom:.06em;height:.32em;
+    background:linear-gradient(90deg,rgba(31,95,79,.14),rgba(200,106,60,.16));z-index:-1;border-radius:3px;
+  }
+  .lede{font-size:16px;color:#4b554e;max-width:30em}
+  .meta{
+    display:flex;flex-wrap:wrap;gap:10px;margin:30px 0 34px
+  }
+  .meta b{
+    font-weight:500;font-size:13px;color:var(--muted);
+    border:1px solid var(--line);background:rgba(255,255,255,.7);
+    padding:7px 14px;border-radius:999px;
+  }
+  .meta b i{font-style:normal;color:var(--accent);font-weight:700}
+  .btn{
+    display:inline-flex;align-items:center;gap:10px;justify-content:center;
+    border:none;cursor:pointer;font-family:inherit;font-size:16px;font-weight:500;
+    padding:16px 34px;border-radius:999px;transition:transform .18s ease,box-shadow .18s ease,opacity .18s;
+  }
+  .btn-primary{
+    color:#fff;background:linear-gradient(135deg,#256a58,#16463c);
+    box-shadow:0 14px 30px -12px rgba(22,70,60,.65);
+  }
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 18px 34px -12px rgba(22,70,60,.7)}
+  .btn-primary:active{transform:translateY(0)}
+  .btn-ghost{
+    background:transparent;border:1.5px solid var(--line);color:var(--muted);font-size:14px;padding:12px 22px
+  }
+  .btn-ghost:hover{border-color:#c9bfae;color:var(--ink)}
+  .btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+  .cover-note{margin-top:26px;font-size:12.5px;color:var(--faint);max-width:32em;line-height:1.65}
+
+  .dims{display:flex;flex-wrap:wrap;gap:8px;margin-top:30px}
+  .dims span{
+    font-size:12px;color:#5b655d;padding:5px 12px;border-radius:8px;
+    background:rgba(255,255,255,.72);border:1px solid #efe8dc
+  }
+
+  /* ===== 答题 ===== */
+  .qbar{
+    position:sticky;top:0;z-index:30;
+    background:rgba(251,248,242,.86);
+    backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+    border-bottom:1px solid #ece5d8;
+  }
+  .qbar-in{max-width:880px;margin:0 auto;padding:14px 22px 12px}
+  .qbar-top{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:8px}
+  .qbar-top span{font-size:12.5px;color:var(--faint)}
+  .qbar-top b{font-size:13px;color:var(--accent);font-weight:700}
+  .qbar-top b i{font-style:normal;color:var(--faint);font-weight:400}
+  .track{height:4px;border-radius:4px;background:#ece5d8;overflow:hidden}
+  .track i{display:block;height:100%;width:0;border-radius:4px;background:linear-gradient(90deg,#2c7563,#c8905f);transition:width .35s ease}
+
+  .quiz-body{padding:44px 0 90px}
+  .qnum{
+    display:inline-flex;align-items:center;gap:10px;font-size:12px;letter-spacing:.18em;
+    color:var(--faint);text-transform:uppercase;margin-bottom:14px
+  }
+  .qnum s{width:26px;height:2px;background:var(--warm);opacity:.7;display:block}
+  .qtext{font-size:clamp(22px,3.6vw,29px);line-height:1.45;font-weight:700;margin-bottom:8px}
+  .qsub{font-size:13.5px;color:var(--muted);margin-bottom:26px}
+  .opts{display:flex;flex-direction:column;gap:11px}
+  .opt{
+    display:flex;align-items:flex-start;gap:14px;width:100%;text-align:left;
+    padding:16px 18px;border-radius:16px;border:1.5px solid #e9e2d5;background:rgba(255,255,255,.94);
+    cursor:pointer;font-family:inherit;font-size:15.5px;color:var(--ink);line-height:1.55;
+    transition:transform .16s ease,border-color .16s,box-shadow .16s,background .16s;
+  }
+  .opt .idx{
+    flex:0 0 auto;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;
+    font-size:12px;color:#9aa39b;border:1px solid #e2dbcd;background:#fdfbf7;margin-top:1px;transition:.16s
+  }
+  .opt .txt{flex:1}
+  .opt:hover{border-color:#cdbda6;transform:translateY(-2px);box-shadow:0 14px 26px -20px rgba(60,50,40,.7)}
+  .opt:hover .idx{color:var(--accent);border-color:#bcd2c6}
+  .opt.sel{border-color:var(--accent);background:var(--accent-soft);box-shadow:0 12px 24px -18px rgba(31,95,79,.6)}
+  .opt.sel .idx{background:var(--accent);border-color:var(--accent);color:#fff}
+  .qfoot{display:flex;align-items:center;justify-content:space-between;margin-top:30px;gap:12px}
+  .hint kbd{
+    font-family:ui-monospace,Menlo,monospace;font-size:11px;background:#fff;border:1px solid #e2dbcd;
+    border-bottom-width:2px;border-radius:5px;padding:1px 5px;color:#8b938b
+  }
+
+  /* ===== 结果 ===== */
+  .result{padding:48px 0 80px}
+  .rc-head{margin-bottom:26px}
+  .rc-head h2{font-size:clamp(24px,4.6vw,34px);margin-top:10px;line-height:1.35}
+  .card{
+    background:rgba(255,255,255,.9);border:1px solid rgba(255,255,255,.7);
+    border-radius:var(--radius);box-shadow:0 24px 60px -34px rgba(58,48,38,.38);
+    padding:26px;
+  }
+  .hero{padding:30px 26px 26px;position:relative;overflow:hidden}
+  .hero::before{
+    content:"";position:absolute;right:-70px;top:-70px;width:220px;height:220px;border-radius:50%;
+    background:radial-gradient(circle,rgba(200,106,60,.14),rgba(200,106,60,0) 70%);
+  }
+  .hero-top{display:flex;gap:26px;align-items:center;flex-wrap:wrap}
+  .ring{
+    --p:0;flex:0 0 auto;width:138px;height:138px;border-radius:50%;padding:7px;
+    background:conic-gradient(var(--accent) calc(var(--p)*1%), #efe8da 0);
+    box-shadow:0 16px 34px -22px rgba(31,95,79,.8)
+  }
+  .ring-in{
+    width:100%;height:100%;border-radius:50%;background:#fff;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:0
+  }
+  .ring-in b{font-family:"Noto Serif SC",serif;font-size:38px;line-height:1;color:var(--accent);font-weight:900}
+  .ring-in span{font-size:11px;letter-spacing:.22em;color:var(--faint);margin-top:6px}
+  .hero-main{flex:1;min-width:200px}
+  .city-name{font-family:"Noto Serif SC",serif;font-size:clamp(30px,5.4vw,42px);line-height:1.15;font-weight:900}
+  .city-name s{display:inline-block;font-family:"Noto Sans SC",sans-serif;font-size:11px;letter-spacing:.26em;
+    color:var(--faint);text-decoration:none;margin-left:12px;transform:translateY(-6px)}
+  .city-line{font-size:14.5px;color:#4d564f;margin-top:10px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+  .chips b{
+    font-weight:500;font-size:12px;color:#3c564d;background:#eef4f0;border:1px solid #d9e7de;
+    padding:4px 11px;border-radius:7px
+  }
+  .chips b.warm{color:#8c4a24;background:var(--warm-soft);border-color:#f2dccd}
+
+  .sec{margin-top:22px}
+  .sec-h{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+  .sec-h h3{font-size:19px}
+  .sec-h s{display:block;width:22px;height:2px;background:var(--warm);opacity:.8}
+  .sec-h span{font-size:12px;color:var(--faint);margin-left:auto}
+
+  /* 画像 */
+  .persona{display:flex;flex-direction:column;gap:12px}
+  .persona-title{font-family:"Noto Serif SC",serif;font-size:20px;font-weight:700;line-height:1.5}
+  .persona-title em{font-style:normal;color:var(--warm)}
+  .persona p{font-size:14px;color:var(--muted)}
+
+  /* 匹配点 */
+  .point-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .point{border-radius:14px;padding:15px 16px;border:1px solid var(--line);background:#fff}
+  .point .pt-h{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin-bottom:6px}
+  .point .pt-h i{width:7px;height:7px;border-radius:50%;display:block;background:var(--accent)}
+  .point.bad .pt-h i{background:var(--warm)}
+  .point p{font-size:14.5px;line-height:1.6}
+
+  /* 数据卡 */
+  .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+  .stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:15px 16px}
+  .stat span{display:block;font-size:11.5px;letter-spacing:.1em;color:var(--faint);margin-bottom:6px}
+  .stat b{display:block;font-size:15px;font-weight:500;line-height:1.55;color:#2b3530}
+
+  /* 雷达 */
+  .radar-wrap{display:flex;flex-direction:column;align-items:center}
+  .radar{width:100%;max-width:372px;height:auto;display:block}
+  .legend{display:flex;gap:18px;margin-top:6px;font-size:12px;color:var(--muted)}
+  .legend b{display:flex;align-items:center;gap:6px;font-weight:400}
+  .legend b i{display:block;width:14px;height:8px;border-radius:2px}
+  .legend b i.solid{background:rgba(31,95,79,.22);border:2px solid #1f5f4f}
+  .legend b i.dash{
+    width:14px;height:2px;background:repeating-linear-gradient(90deg,#c86a3c 0 4px,transparent 4px 7px)
+  }
+
+  /* 维度条 */
+  .axis-list{display:flex;flex-direction:column;gap:13px;margin-top:20px}
+  .axis-row{display:grid;grid-template-columns:78px 1fr 66px;align-items:center;gap:12px}
+  .axis-row .al{font-size:12.5px;color:#4f5a52}
+  .axis-track{position:relative;height:9px;border-radius:6px;background:#f1ece2}
+  .axis-track .fill{position:absolute;inset:0 auto 0 0;border-radius:6px;background:linear-gradient(90deg,#2f7663,#8bb7a1)}
+  .axis-track .dot{
+    position:absolute;top:50%;width:11px;height:11px;margin-left:-5.5px;border-radius:50%;
+    background:#fff;border:2px solid var(--warm);transform:translateY(-50%);box-shadow:0 1px 4px rgba(0,0,0,.12)
+  }
+  .axis-row .av{font-size:11.5px;color:var(--faint);text-align:right}
+
+  /* 备选 */
+  .alt{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .alt-card{border:1px solid var(--line);border-radius:16px;padding:18px;background:#fff;display:flex;flex-direction:column;gap:8px}
+  .alt-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+  .alt-top b{font-family:"Noto Serif SC",serif;font-size:20px;font-weight:700}
+  .alt-top i{font-style:normal;font-size:15px;color:var(--accent);font-weight:700}
+  .alt-card p{font-size:13.5px;color:var(--muted);line-height:1.6}
+  .alt-bar{height:5px;border-radius:4px;background:#f1ece2;overflow:hidden}
+  .alt-bar i{display:block;height:100%;background:linear-gradient(90deg,#2f7663,#9dc3ae);border-radius:4px}
+
+  /* 排名 */
+  .rank-list{display:flex;flex-direction:column;gap:10px}
+  .rank-row{display:grid;grid-template-columns:24px 74px 1fr 48px;align-items:center;gap:10px}
+  .rank-row .rn{font-size:11px;color:var(--faint);text-align:center}
+  .rank-row .rk{font-size:13.5px;color:#39443c}
+  .rank-row .rt{height:7px;border-radius:5px;background:#f2ede4;overflow:hidden}
+  .rank-row .rt i{display:block;height:100%;border-radius:5px;background:#cfdcd4}
+  .rank-row.top .rk{font-weight:700;color:var(--accent)}
+  .rank-row.top .rt i{background:linear-gradient(90deg,#2f7663,#8bb7a1)}
+  .rank-row.last .rt i{background:#e7c7b3}
+  .rank-row .rv{font-size:12px;color:var(--muted);text-align:right}
+
+  /* 建议 */
+  .tips{display:flex;flex-direction:column;gap:12px}
+  .tip{display:flex;gap:12px;align-items:flex-start}
+  .tip .tn{
+    flex:0 0 auto;width:22px;height:22px;border-radius:50%;background:var(--accent-soft);
+    color:var(--accent);font-size:11.5px;display:grid;place-items:center;margin-top:2px;font-weight:700
+  }
+  .tip p{font-size:14px;color:#3e4a42;line-height:1.65}
+
+  .foot-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px;justify-content:center}
+  .disclaimer{margin-top:26px;font-size:11.5px;color:#a5ada6;text-align:center;line-height:1.7}
+
+  @media (max-width:640px){
+    .wrap{padding:0 18px}
+    .cover{padding:56px 0 44px}
+    .point-grid,.stats,.alt{grid-template-columns:1fr}
+    .hero-top{gap:18px}
+    .ring{width:110px;height:110px}
+    .ring-in b{font-size:31px}
+    .card{padding:20px;border-radius:18px}
+    .hero{padding:24px 20px}
+    .axis-row{grid-template-columns:64px 1fr 58px;gap:9px}
+    .hint{display:none}
+    .qfoot{justify-content:flex-start}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none!important;transition:none!important}
+  }
+</style>
+</head>
+<body>
+<div class="bg"></div>
+
+<!-- ===== 视图：封面 ===== -->
+<section class="view on" id="v-cover">
+  <div class="wrap cover">
+    <p class="eyebrow">City Fit Test · 城市适配测试</p>
+    <h1>你更适合在哪座城市<br><em>工作与生活</em>？</h1>
+    <p class="lede">20 道题，把你的偏好拆成节奏、成本、机会、气候、烟火气、自然与文化八个维度，再和 16 座城市逐项打分比对，算出一份属于你的适配报告。</p>
+    <div class="meta">
+      <b><i>8</i> 个维度</b>
+      <b><i>16</i> 座城市</b>
+      <b><i>20</i> 道题</b>
+      <b>约 <i>3</i> 分钟</b>
+    </div>
+    <div>
+      <button class="btn btn-primary" id="start-btn">
+        <span>开始测试</span>
+        <span aria-hidden="true">→</span>
+      </button>
+    </div>
+    <div class="dims">
+      <span>节奏强度</span><span>生活成本</span><span>职业机会</span><span>气候温暖</span>
+      <span>干爽程度</span><span>烟火松弛</span><span>自然户外</span><span>文化浓度</span>
+    </div>
+    <p class="cover-note">这是一份偏好匹配，不是命运预测。结果只说明哪座城市更贴合你此刻的选择，城市数据为公开资料整理的参考区间。</p>
+  </div>
+</section>
+
+<!-- ===== 视图：答题 ===== -->
+<section class="view" id="v-quiz">
+  <div class="qbar">
+    <div class="qbar-in">
+      <div class="qbar-top">
+        <span id="q-pos">第 1 题 / 共 20 题</span>
+        <b id="q-pct">0%</b>
+      </div>
+      <div class="track"><i id="q-progress"></i></div>
+    </div>
+  </div>
+  <div class="wrap quiz-body">
+    <p class="qnum"><s></s><span id="q-tag">节奏</span></p>
+    <h2 class="qtext" id="q-text"></h2>
+    <p class="qsub" id="q-sub"></p>
+    <div class="opts" id="q-opts"></div>
+    <div class="qfoot">
+      <button class="btn btn-ghost" id="back-btn" type="button">← 上一题</button>
+      <button class="btn btn-primary" id="next-btn" type="button" style="display:none;padding:12px 26px;font-size:15px"><span>看结果</span></button>
+      <span class="hint">数字键 <kbd>1</kbd>–<kbd>7</kbd> 也能选</span>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 视图：结果 ===== -->
+<section class="view" id="v-result">
+  <div class="wrap result">
+    <div class="rc-head">
+      <p class="eyebrow">Your City Fit Report</p>
+      <h2>你的城市适配报告</h2>
+    </div>
+    <div id="result-root"></div>
+  </div>
+</section>
+
+<script>
+/* ============================================================
+   数据层：维度定义
+   ============================================================ */
+var AXES = {
+  pace:    {label:"节奏强度", low:"慢节奏派",   high:"快节奏派",   w:1.20},
+  cost:    {label:"生活成本", low:"低成本敏感", high:"可承受高成本", w:1.20},
+  career:  {label:"职业机会", low:"生活优先",   high:"事业优先",   w:1.20},
+  warm:    {label:"气候温暖", low:"耐寒体质",   high:"怕冷体质",   w:1.00},
+  dry:     {label:"干爽程度", low:"喜欢湿润",   high:"怕潮体质",   w:0.80},
+  vibe:    {label:"烟火松弛", low:"精致秩序派", high:"烟火松弛派", w:1.30},
+  nature:  {label:"自然户外", low:"城市派",     high:"户外派",     w:1.00},
+  culture: {label:"文化浓度", low:"轻文化消费", high:"文化爱好者", w:0.90}
+};
+var AXIS_KEYS = ["pace","cost","career","warm","dry","vibe","nature","culture"];
+
+/* ============================================================
+   数据层：城市
+   ============================================================ */
+var CITIES = [
+  {
+    name:"北京", en:"BEIJING",
+    oneLiner:"机会密度最高的城市，用你的体力与时间，换它顶配的资源。",
+    tags:["资源顶配","文化浓度","冬天干冷"],
+    v:{pace:9,cost:8,career:10,warm:3,dry:8,vibe:6,nature:5,culture:10},
+    industries:["科技","金融","文创","公共"],
+    rent:"5,500–7,000 元 / 月（市区整租一居）",
+    spend:"14,000–18,000 元 / 月（含房租的单身月支出）",
+    commute:"单程 45–60 分钟很常见",
+    climate:"四季分明，冬天干冷但室内有暖气，春秋最好，春天风大",
+    pros:["头部公司、机构与媒体最密集，换赛道成本低","博物馆、演出、展览全年不断，文化供给顶级","教育医疗资源全国最集中"],
+    cons:["房租与通勤双重挤压，时间成本高","冬季干冷、社交半径大，人与人的距离感明显"],
+    advice:"按「公司地址 + 通勤 30 分钟」倒推租房区域，别只盯着房租数字。"
+  },
+  {
+    name:"上海", en:"SHANGHAI",
+    oneLiner:"秩序、精致与效率的集合体，也把生活成本推到了顶点。",
+    tags:["城市秩序","商业中心","湿冷冬天"],
+    v:{pace:9,cost:9,career:9,warm:6,dry:6,vibe:5,nature:5,culture:9},
+    industries:["金融","文创","科技"],
+    rent:"6,000–7,500 元 / 月（市区整租一居）",
+    spend:"15,000–19,000 元 / 月（含房租的单身月支出）",
+    commute:"单程 40–50 分钟，地铁网络极发达",
+    climate:"梅雨 + 盛夏湿热，冬天湿冷且没有暖气，春秋最舒服",
+    pros:["商业、消费与专业服务业成熟，服务业岗位多","城市管理细致，公共空间、展览与街区品质高","长三角腹地，周边城市跳槽与通勤都方便"],
+    cons:["房租与日常消费都贵，同样预算的居住品质打折","梅雨与湿冷冬天，那种冷很「钻」"],
+    advice:"优先选地铁直达的非核心区（沿外环线找房），房租能省三成左右。"
+  },
+  {
+    name:"深圳", en:"SHENZHEN",
+    oneLiner:"最年轻、最务实，也最不需要冬天的城市。",
+    tags:["科技产业","气候温暖","效率导向"],
+    v:{pace:9,cost:8,career:9,warm:9,dry:6,vibe:5,nature:8,culture:3},
+    industries:["科技","制造","金融"],
+    rent:"5,000–6,500 元 / 月（市区整租一居）",
+    spend:"13,000–17,000 元 / 月（含房租的单身月支出）",
+    commute:"单程 30–45 分钟，跨区通勤较常见",
+    climate:"长夏无冬，湿热多雨，台风季要看天气，冬天最舒服",
+    pros:["科技与硬件产业链密集，年轻岗位多、涨薪快","几乎没有冬天，一小时可达海边与山野","城市新、办事效率高，外地人融入成本低"],
+    cons:["房价房租高，公共文化资源相对薄","夏天漫长湿热，城市烟火气偏弱"],
+    advice:"用「公司 + 地铁线」选房，南山与宝安交界性价比最高。"
+  },
+  {
+    name:"广州", en:"GUANGZHOU",
+    oneLiner:"一线城市里最会过日子的一座，代价是漫长的夏天。",
+    tags:["烟火气","美食之都","湿热"],
+    v:{pace:7,cost:6,career:7,warm:9,dry:5,vibe:9,nature:5,culture:7},
+    industries:["制造","文创","金融"],
+    rent:"3,500–4,500 元 / 月（市区整租一居）",
+    spend:"9,000–12,000 元 / 月（含房租的单身月支出）",
+    commute:"单程 30–40 分钟，老城区短、跨区较长",
+    climate:"夏天漫长湿热，回南天非常潮，冬天短暂温暖",
+    pros:["一线资源，但生活成本明显低于北上深","饮食与市井生活极丰富，老城区烟火气顶级","医疗教育资源强，城市对外地人包容"],
+    cons:["夏天湿热难熬，回南天衣物难干","城市面貌新旧混杂，不同区体验差异大"],
+    advice:"爱老城生活住越秀、荔湾；追新城区选天河或番禺。"
+  },
+  {
+    name:"杭州", en:"HANGZHOU",
+    oneLiner:"互联网与山水之间，体面，但一点也不轻松。",
+    tags:["数字经济","湖山","宜居"],
+    v:{pace:7,cost:7,career:8,warm:6,dry:5,vibe:6,nature:8,culture:8},
+    industries:["科技","文创"],
+    rent:"4,000–5,200 元 / 月（市区整租一居）",
+    spend:"10,000–13,000 元 / 月（含房租的单身月支出）",
+    commute:"单程 30–45 分钟，城西跨江通勤很折腾",
+    climate:"梅雨明显，夏天闷热，冬天湿冷，春秋舒服",
+    pros:["互联网与电商产业集中，创业与跳槽机会都不错","西湖加周边山水，周末永远有地方去","城市管理细致，绿化和公共空间品质高"],
+    cons:["房价房租已接近一线，热门板块通勤拥堵","夏天闷热、冬天湿冷，全年有几个月不太舒服"],
+    advice:"未来科技城上班就住闲林、五常，尽量不要跨江通勤。"
+  },
+  {
+    name:"成都", en:"CHENGDU",
+    oneLiner:"把「松弛」写进城市 DNA 的地方，代价是岗位密度。",
+    tags:["慢生活","美食","低压力"],
+    v:{pace:4,cost:4,career:6,warm:7,dry:4,vibe:10,nature:7,culture:8},
+    industries:["文创","科技","公共"],
+    rent:"2,500–3,300 元 / 月（市区整租一居）",
+    spend:"7,000–9,000 元 / 月（含房租的单身月支出）",
+    commute:"单程 25–40 分钟，环线内较轻松",
+    climate:"阴天多、湿度高，冬天阴冷，夏天不算极端",
+    pros:["生活成本在新一线里偏低，吃喝玩乐密度极高","节奏松、社交门槛低，很容易交到朋友","川西自然景观就在两小时车程内"],
+    cons:["优质岗位密度不如北上深，跳槽选择少","日照少、冬天阴冷，情绪容易受影响"],
+    advice:"找工作优先高新区和天府新区，租房沿地铁 1、5、18 号线。"
+  },
+  {
+    name:"重庆", en:"CHONGQING",
+    oneLiner:"地形魔幻、烟火浓烈的山城，便宜又够劲。",
+    tags:["烟火气","山城","性价比"],
+    v:{pace:6,cost:5,career:6,warm:8,dry:3,vibe:9,nature:8,culture:7},
+    industries:["制造","文创"],
+    rent:"2,000–2,800 元 / 月（市区整租一居）",
+    spend:"6,000–8,500 元 / 月（含房租的单身月支出）",
+    commute:"单程 30–45 分钟，地形会让距离失真",
+    climate:"夏天极热，冬天阴湿多雾，湿度常年偏高",
+    pros:["房价与生活成本低，吃喝极其丰富","立体地形与江景独特，城市记忆感极强","汽车、电子制造产业链扎实，工程岗稳定"],
+    cons:["夏天酷热，冬天阴湿多雾、日照少","地形导致通勤耗时，导航经常不管用"],
+    advice:"务必按「上班地点 + 一条地铁线」选房，跨区通勤在山城格外累。"
+  },
+  {
+    name:"西安", en:"XI'AN",
+    oneLiner:"历史感最重、性价比很高的西北中心。",
+    tags:["历史厚","低成本","科教强"],
+    v:{pace:5,cost:4,career:5,warm:6,dry:7,vibe:8,nature:4,culture:10},
+    industries:["制造","公共","科技"],
+    rent:"2,200–3,000 元 / 月（市区整租一居）",
+    spend:"6,500–8,500 元 / 月（含房租的单身月支出）",
+    commute:"单程 25–40 分钟，地铁覆盖主要城区",
+    climate:"干燥、四季清楚，冬天冷，春天偶有沙尘",
+    pros:["房租与生活成本低，科教资源强，高校院所多","历史文化密度极高，城市气质独一份","西北区域中心，体制内与工程类岗位稳定"],
+    cons:["冬季干燥寒冷，个别时段有雾霾","民营经济与新兴行业机会相对少"],
+    advice:"高新区、曲江是年轻人聚集区，通勤与生活平衡较好。"
+  },
+  {
+    name:"武汉", en:"WUHAN",
+    oneLiner:"高校云集的九省通衢，热闹，但夏天真的很考验人。",
+    tags:["高校云集","江湖气","交通枢纽"],
+    v:{pace:7,cost:5,career:7,warm:7,dry:4,vibe:8,nature:6,culture:6},
+    industries:["科技","公共"],
+    rent:"2,500–3,200 元 / 月（市区整租一居）",
+    spend:"7,000–9,500 元 / 月（含房租的单身月支出）",
+    commute:"单程 30–45 分钟，跨江会更久",
+    climate:"夏天极热、冬天湿冷，四季反差大，梅雨明显",
+    pros:["高校与科研资源密集，人才政策友好","生活成本中等，过早与夜市烟火气足","交通枢纽，去哪儿都方便"],
+    cons:["夏天火炉、冬天湿冷，春秋很短","三镇跨江通勤耗时，城市界面偏杂"],
+    advice:"光谷上班就住光谷，别为了省房租跨江通勤。"
+  },
+  {
+    name:"苏州", en:"SUZHOU",
+    oneLiner:"秩序、园林与制造业并存的江南样本。",
+    tags:["宜居","制造业","园林"],
+    v:{pace:5,cost:6,career:6,warm:6,dry:5,vibe:5,nature:7,culture:9},
+    industries:["制造","文创"],
+    rent:"3,000–3,800 元 / 月（市区整租一居）",
+    spend:"8,000–10,500 元 / 月（含房租的单身月支出）",
+    commute:"单程 20–35 分钟，城市尺度舒服",
+    climate:"温和湿润，梅雨季明显，夏天闷热、冬天湿冷",
+    pros:["城市整洁、节奏适中，园林与水乡气质浓","制造业与外企岗位稳定，离上海很近","房租低于上海，公共服务水平接近"],
+    cons:["高端与新兴产业机会少于沪杭","梅雨潮湿，夏天闷热"],
+    advice:"工业园区上班住园区或吴中；双城通勤上海可行，高铁约 25 分钟。"
+  },
+  {
+    name:"厦门", en:"XIAMEN",
+    oneLiner:"海风与慢节奏的小而美，代价是房价与岗位总量。",
+    tags:["海滨","慢生活","房价偏高"],
+    v:{pace:4,cost:7,career:5,warm:9,dry:6,vibe:6,nature:9,culture:6},
+    industries:["文创","金融"],
+    rent:"3,500–4,500 元 / 月（岛内整租一居）",
+    spend:"8,500–11,000 元 / 月（含房租的单身月支出）",
+    commute:"单程 20–35 分钟，城市小、半径短",
+    climate:"海洋性气候，冬暖夏长，夏季湿热、台风季多雨",
+    pros:["气候温暖，海景与山海步道，生活质感强","城市小、通勤短，生活半径很舒服","文艺气质浓，适合内容、设计与品牌类工作"],
+    cons:["房价房租相对收入偏高，岗位总量有限","台风季与盛夏湿热，岛内交通拥挤"],
+    advice:"岛内上班就接受高房租；追性价比可住集美或海沧。"
+  },
+  {
+    name:"长沙", en:"CHANGSHA",
+    oneLiner:"低房价加高快乐值的娱乐之城。",
+    tags:["烟火气","娱乐","房价友好"],
+    v:{pace:7,cost:4,career:6,warm:8,dry:4,vibe:9,nature:5,culture:6},
+    industries:["文创","制造"],
+    rent:"2,200–3,000 元 / 月（市区整租一居）",
+    spend:"6,500–9,000 元 / 月（含房租的单身月支出）",
+    commute:"单程 25–35 分钟，主城区尺度友好",
+    climate:"夏天湿热、冬天湿冷，四季分明但极端日多",
+    pros:["房价在全国省会里偏低，年轻人上车容易","夜生活与餐饮极强，城市很「好玩」","文娱传媒产业有特色，生活压力小"],
+    cons:["夏天湿热、冬天湿冷，体感不舒服","高端岗位与薪资上限有限"],
+    advice:"岳麓区、梅溪湖适合互联网与文创，通勤控制在 40 分钟内最舒服。"
+  },
+  {
+    name:"南京", en:"NANJING",
+    oneLiner:"六朝烟水与体制内稳重并存的省会。",
+    tags:["历史","教育资源","秩序"],
+    v:{pace:6,cost:6,career:7,warm:6,dry:5,vibe:6,nature:6,culture:9},
+    industries:["公共","科技"],
+    rent:"3,500–4,500 元 / 月（市区整租一居）",
+    spend:"8,500–11,000 元 / 月（含房租的单身月支出）",
+    commute:"单程 30–40 分钟，地铁覆盖主城",
+    climate:"夏热冬冷，梅雨明显，春秋最舒服",
+    pros:["教育医疗与体制内岗位密集，稳定性强","历史厚度与绿化都好，公共空间舒服","生活成本中等，城市秩序感强"],
+    cons:["夏天闷热、冬天湿冷，梅雨拖很久","市场化新兴行业机会少于沪杭深"],
+    advice:"江宁、河西租房性价比高，地铁直达主城。"
+  },
+  {
+    name:"青岛", en:"QINGDAO",
+    oneLiner:"夏天最舒服的海边城市，冬天有海风陪你冷。",
+    tags:["海滨","凉爽夏天","宜居"],
+    v:{pace:4,cost:5,career:5,warm:5,dry:6,vibe:6,nature:9,culture:7},
+    industries:["制造","文创"],
+    rent:"2,500–3,500 元 / 月（市区整租一居）",
+    spend:"7,000–9,500 元 / 月（含房租的单身月支出）",
+    commute:"单程 25–40 分钟，沿海一线较堵",
+    climate:"海洋调节，夏天凉爽，冬天湿冷多风，春秋多雾",
+    pros:["夏天凉爽，海边生活成本不高","红瓦绿树，城市景观辨识度极高","制造业与海洋经济基础好，节奏不快"],
+    cons:["冬季湿冷多风，旅游季拥挤","新兴产业与高薪岗位有限"],
+    advice:"市南房租偏高，李沧、崂山可以平衡通勤与成本。"
+  },
+  {
+    name:"昆明", en:"KUNMING",
+    oneLiner:"气候全国第一梯队，但职业天花板也摆在那。",
+    tags:["四季如春","慢节奏","高原阳光"],
+    v:{pace:3,cost:4,career:4,warm:9,dry:7,vibe:7,nature:9,culture:4},
+    industries:["公共","文创"],
+    rent:"2,000–2,800 元 / 月（市区整租一居）",
+    spend:"6,000–8,500 元 / 月（含房租的单身月支出）",
+    commute:"单程 20–35 分钟，通勤压力小",
+    climate:"四季如春，几乎不用空调与暖气，紫外线强、雨季集中",
+    pros:["气候温和，全年体感舒适天数极多","生活成本低、节奏慢，压力小","云南全境的自然与旅行资源就是后花园"],
+    cons:["优质岗位少、薪资偏低，行业选择窄","紫外线强，雨季集中，海拔需要适应"],
+    advice:"适合远程、自由职业或体制内；先确认收入来源再搬过去。"
+  },
+  {
+    name:"天津", en:"TIANJIN",
+    oneLiner:"离北京一步之遥的松弛直辖市。",
+    tags:["性价比","市井气","直辖市"],
+    v:{pace:4,cost:4,career:5,warm:5,dry:7,vibe:7,nature:4,culture:8},
+    industries:["制造","公共"],
+    rent:"2,800–3,500 元 / 月（市区整租一居）",
+    spend:"7,000–9,500 元 / 月（含房租的单身月支出）",
+    commute:"单程 30–45 分钟，市区压力不大",
+    climate:"四季分明，冬天干冷风大，夏天有闷热期",
+    pros:["教育医疗资源好，房价与生活成本明显低于北京","节奏慢、市井气足，通勤压力小","京津高铁约 30 分钟，可共享北京的机会"],
+    cons:["本地高薪岗位少，经济活力偏弱","冬天干冷风大，城市界面新旧差异明显"],
+    advice:"京津双城通勤可行，但要算清每月交通与时间成本。"
+  }
+];
+
+/* ============================================================
+   数据层：题目
+   ============================================================ */
+var QUESTIONS = [
+  {
+    tag:"节奏", text:"工作日早上闹钟响的那一刻，你希望自己是——",
+    sub:"先想身体反应，别想「应该怎样」。",
+    opts:[
+      {t:"一骨碌爬起来，今天行程已经排到晚上", v:{pace:9, career:8}},
+      {t:"有点忙但不失控，午休还能喘口气", v:{pace:6, career:6}},
+      {t:"九点半上班、中午散步、六点下班", v:{pace:4, career:5}},
+      {t:"几点起几点干，节奏我自己定", v:{pace:2, career:3}}
+    ]
+  },
+  {
+    tag:"节奏", text:"关于加班，你真实的想法是——",
+    sub:"没有正确答案，只有你能不能长期忍。",
+    opts:[
+      {t:"年轻时多拼几年，机会和成长更重要", v:{pace:9, career:9}},
+      {t:"可以忙，但周末要完整属于我", v:{pace:6, career:7}},
+      {t:"不接受常态化加班，生活优先", v:{pace:3, career:5}},
+      {t:"只要钱到位，偶尔通宵也无所谓", v:{pace:10, career:8}}
+    ]
+  },
+  {
+    tag:"通勤", text:"单程通勤，你能长期接受多久？",
+    sub:"这是城市适配里最容易被低估的一项。",
+    opts:[
+      {t:"20 分钟内，恨不得住在公司隔壁", v:{pace:8, cost:8}},
+      {t:"40 分钟左右，地铁上正好听播客", v:{pace:6, cost:6}},
+      {t:"1 小时也能忍，只要房租够便宜", v:{pace:7, cost:3}},
+      {t:"超过半小时就焦虑，宁愿多花钱", v:{pace:5, cost:7}}
+    ]
+  },
+  {
+    tag:"成本", text:"房租（或未来月供）占收入多少，你觉得可以接受？",
+    sub:"按税后收入粗算即可。",
+    opts:[
+      {t:"30% 以上也认，地段和通勤优先", v:{cost:9}},
+      {t:"20%–25% 比较合理", v:{cost:6}},
+      {t:"越低越好，15% 以内", v:{cost:2}},
+      {t:"合租、住远一点都行，极限压缩", v:{cost:1, vibe:4}}
+    ]
+  },
+  {
+    tag:"成本", text:"关于买房，你的真实预期是——",
+    sub:"它会直接决定你能接受多贵的城市。",
+    opts:[
+      {t:"希望五到八年内能靠自己上车", v:{cost:3}},
+      {t:"买得起最好，买不起也不焦虑", v:{cost:5}},
+      {t:"这辈子租房也挺好，不想被套住", v:{cost:8}},
+      {t:"已经有房或即将有房，不太在意", v:{cost:6}}
+    ]
+  },
+  {
+    tag:"机会", text:"收入与可支配，你更偏向哪一边？",
+    sub:"「赚得多」和「剩下得多」常常不是一回事。",
+    opts:[
+      {t:"绝对收入最重要，先赚到钱再说", v:{career:9, cost:8}},
+      {t:"工资中上就好，但要能存下钱", v:{career:6, cost:5}},
+      {t:"收入一般没关系，生活成本低更香", v:{career:4, cost:2}},
+      {t:"收入不高但工作有意义，我能接受", v:{career:4, cost:3, culture:7}}
+    ]
+  },
+  {
+    tag:"体量", text:"如果只能选一种城市量级，你要——",
+    sub:"城市越大，机会越多，也越消耗人。",
+    opts:[
+      {t:"要去就去最大的那几座，机会多", v:{career:10, pace:8}},
+      {t:"新一线刚刚好，什么都有但不窒息", v:{career:7, pace:6, cost:5}},
+      {t:"中等城市更舒服，人少事少", v:{career:4, pace:4, cost:3}},
+      {t:"小城或县城最好，慢一点", v:{career:2, pace:2, cost:2, nature:7}}
+    ]
+  },
+  {
+    tag:"行业", text:"你的工作（或想去的方向）更靠近哪一类？",
+    sub:"这一题会为产业匹配的城市加分。",
+    opts:[
+      {t:"互联网 / 科技 / AI / 硬件", ind:"科技", v:{career:9, pace:8}},
+      {t:"金融 / 咨询 / 外企商务", ind:"金融", v:{career:9, pace:8, cost:8}},
+      {t:"文化传媒 / 设计 / 内容 / 品牌", ind:"文创", v:{career:6, culture:8}},
+      {t:"制造 / 能源 / 工程 / 供应链", ind:"制造", v:{career:7, pace:6}},
+      {t:"教育 / 医疗 / 公共事业 / 体制内", ind:"公共", v:{career:6, pace:4}}
+    ]
+  },
+  {
+    tag:"气候", text:"冬天，你更希望它是——",
+    sub:"气候是最难妥协的一项，认真选。",
+    opts:[
+      {t:"有暖气、窗外有雪，冷一点无所谓", v:{warm:4, dry:9}},
+      {t:"不要零下，湿冷也别来", v:{warm:9, dry:7}},
+      {t:"只要不潮不闷，温度我都能适应", v:{warm:6, dry:8}},
+      {t:"四季模糊，全年基本穿单衣", v:{warm:10, dry:6}}
+    ]
+  },
+  {
+    tag:"湿度", text:"关于空气湿度，你的身体更吃哪一套？",
+    sub:"南方人和北方人的分歧常在这里。",
+    opts:[
+      {t:"受不了潮湿，衣服晾三天不干", v:{dry:9}},
+      {t:"太干我会上火、嘴唇裂、皮肤痒", v:{dry:2}},
+      {t:"梅雨那种潮我也习惯了", v:{dry:4}},
+      {t:"湿润一点皮肤好，我挺喜欢", v:{dry:1}}
+    ]
+  },
+  {
+    tag:"自然", text:"如果只能满足一个，你更想要——",
+    sub:"一小时车程内能到的自然。",
+    opts:[
+      {t:"一小时内有海，能随时去看海", v:{nature:9, warm:8}},
+      {t:"有山可以爬，周末能进山徒步", v:{nature:9}},
+      {t:"有公园和湖景就够了，不必山也不必海", v:{nature:6}},
+      {t:"我更爱待在城里，逛街看展更实在", v:{nature:2, culture:8}}
+    ]
+  },
+  {
+    tag:"周末", text:"一个没有安排的周六，你会——",
+    sub:"想象你真正会做的事，而不是想做的事。",
+    opts:[
+      {t:"出门徒步、露营、骑车，晒一天太阳", v:{nature:9, vibe:6}},
+      {t:"逛街、看展、约朋友喝咖啡", v:{culture:8, vibe:4}},
+      {t:"菜市场、苍蝇馆子、老城区慢慢溜达", v:{vibe:9, culture:6}},
+      {t:"宅在家，最多下楼散步", v:{vibe:5, nature:5}}
+    ]
+  },
+  {
+    tag:"气质", text:"你更喜欢城市里的哪种人味儿？",
+    sub:"这条决定了你在这座城市会不会「自在」。",
+    opts:[
+      {t:"热闹有人气，街上有人唱歌、摆摊、吵架", v:{vibe:9, pace:7}},
+      {t:"秩序与精致，大家体面、有边界感", v:{vibe:3, cost:7}},
+      {t:"松弛平和，邻里熟络，不慌不忙", v:{vibe:8, pace:3}},
+      {t:"锋利有野心，身边都是狠人", v:{career:9, pace:9, vibe:2}}
+    ]
+  },
+  {
+    tag:"街区", text:"你希望自己住的地方长什么样？",
+    sub:"你每天要走的那条街。",
+    opts:[
+      {t:"老城小巷、烟火小店，晚上十点还热闹", v:{vibe:9, culture:6}},
+      {t:"新城规划整齐、商场地标、干净好走", v:{vibe:3, cost:6}},
+      {t:"安静的次中心，骑车能到公司", v:{vibe:6, cost:4, pace:5}},
+      {t:"郊区一点、房子大一点，用通勤换空间", v:{vibe:4, cost:3, pace:6}}
+    ]
+  },
+  {
+    tag:"饮食", text:"吃饭这件事，你最看重——",
+    sub:"一座城市的胃，决定你的日常幸福度。",
+    opts:[
+      {t:"重口、辣、江湖菜，越热闹越好", v:{vibe:9}},
+      {t:"清淡精致、食材新鲜，原味更好", v:{vibe:3, cost:7}},
+      {t:"都能吃，方便、便宜最重要", v:{vibe:6, cost:4}},
+      {t:"选择多、各国菜系都有才过瘾", v:{vibe:5, cost:8, culture:7}}
+    ]
+  },
+  {
+    tag:"文化", text:"展览、演出、话剧，你一年会去几次？",
+    sub:"文化活动密度直接决定你的周末质量。",
+    opts:[
+      {t:"一个月至少一次，少了会难受", v:{culture:9}},
+      {t:"偶尔去，钱更愿意花在旅行上", v:{culture:5, nature:7}},
+      {t:"不太在意，生活便利更要紧", v:{culture:2}},
+      {t:"喜欢逛老建筑、博物馆，慢慢看", v:{culture:9, pace:4}}
+    ]
+  },
+  {
+    tag:"作息", text:"晚上十一点，你希望楼下是——",
+    sub:"城市的夜，最诚实。",
+    opts:[
+      {t:"街上还热腾腾，烧烤摊刚上人", v:{vibe:9, pace:7}},
+      {t:"安静，路灯下只有便利店亮着", v:{pace:4, vibe:3}},
+      {t:"看心情，周末可以疯、工作日要静", v:{vibe:6}},
+      {t:"灯火通明，写字楼里还有人在干活", v:{career:9, pace:9}}
+    ]
+  },
+  {
+    tag:"综合", text:"如果理想的一天可以复制，你选——",
+    sub:"这一题同时牵动多个维度。",
+    opts:[
+      {t:"上午高效开完三个会，下午拿下客户，晚上健身房", v:{career:9, pace:9, cost:8}},
+      {t:"上午写稿做设计，下午咖啡馆，傍晚江边散步", v:{culture:7, vibe:6, pace:4}},
+      {t:"早上爬山看日出，中午路边摊，晚上朋友家吃火锅", v:{nature:8, vibe:9}},
+      {t:"睡到自然醒，逛菜市场，下午公园躺着看云", v:{vibe:8, nature:6, pace:2}}
+    ]
+  },
+  {
+    tag:"综合", text:"你更愿意住在城市的哪个位置？",
+    sub:"位置其实是你的取舍。",
+    opts:[
+      {t:"市中心老破小，走两步什么都有", v:{vibe:9, cost:6}},
+      {t:"郊区新房，用通勤换居住空间", v:{cost:3, pace:6}},
+      {t:"外环附近的次中心，租房性价比最高", v:{cost:5, pace:6}}
+    ]
+  },
+  {
+    tag:"底线", text:"最后：哪几件事你绝对不能妥协？（可多选，最多 3 项）",
+    sub:"选中的维度会在最终打分里加权。",
+    multi:true,
+    opts:[
+      {t:"工作机会与薪资上限", axis:"career"},
+      {t:"房租与生活成本", axis:"cost"},
+      {t:"温暖的冬天", axis:"warm"},
+      {t:"烟火气与好吃的", axis:"vibe"},
+      {t:"山海边与公园", axis:"nature"},
+      {t:"展览演出与文化", axis:"culture"},
+      {t:"不加班、慢节奏", axis:"pace"}
+    ]
+  }
+];
+
+/* ============================================================
+   状态与工具
+   ============================================================ */
+var idx = 0;
+var answers = [];
+var currentView = "cover";
+
+function $(id){ return document.getElementById(id); }
+
+function showView(v){
+  currentView = v;
+  ["cover","quiz","result"].forEach(function(k){
+    var el = $("v-" + k);
+    if(el) el.classList.toggle("on", k === v);
+  });
+  window.scrollTo({top:0, behavior:"instant" in window ? "instant" : "auto"});
+}
+
+function axisWord(axisKey, value){
+  var a = AXES[axisKey];
+  if(value >= 7) return a.high;
+  if(value <= 3.5) return a.low;
+  return "中等" + a.label.replace("强度","").replace("程度","");
+}
+
+/* ============================================================
+   答题流程
+   ============================================================ */
+function startQuiz(){
+  idx = 0;
+  answers = QUESTIONS.map(function(){ return null; });
+  showView("quiz");
+  renderQuestion();
+}
+
+function renderQuestion(){
+  var q = QUESTIONS[idx];
+  $("q-pos").textContent = "第 " + (idx + 1) + " 题 / 共 " + QUESTIONS.length + " 题";
+  var pct = Math.round((idx) / QUESTIONS.length * 100);
+  $("q-pct").textContent = pct + "%";
+  $("q-progress").style.width = pct + "%";
+  $("q-tag").textContent = q.tag;
+  $("q-text").textContent = q.text;
+  $("q-sub").textContent = q.sub || "";
+
+  var box = $("q-opts");
+  box.textContent = "";
+  var cur = answers[idx];
+
+  q.opts.forEach(function(o, i){
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "opt";
+    var sel = q.multi ? (Array.isArray(cur) && cur.indexOf(i) > -1) : (cur === i);
+    if(sel) btn.classList.add("sel");
+    btn.dataset.i = String(i);
+
+    var num = document.createElement("span");
+    num.className = "idx";
+    num.textContent = q.multi ? "✓" : String(i + 1);
+
+    var txt = document.createElement("span");
+    txt.className = "txt";
+    txt.textContent = o.t;
+
+    btn.appendChild(num);
+    btn.appendChild(txt);
+    btn.addEventListener("click", function(){
+      if(q.multi) toggleMulti(i); else selectSingle(i);
+    });
+    box.appendChild(btn);
+  });
+
+  $("back-btn").style.visibility = idx === 0 ? "hidden" : "visible";
+  var nb = $("next-btn");
+  if(q.multi){
+    nb.style.display = "inline-flex";
+    nb.disabled = !(Array.isArray(cur) && cur.length > 0);
+    nb.querySelector("span").textContent = "看结果";
+  } else {
+    nb.style.display = "none";
+  }
+
+  // 动效
+  box.style.animation = "none";
+  void box.offsetWidth;
+  box.style.animation = "fadeUp .4s ease both";
+}
+
+function selectSingle(i){
+  var q = QUESTIONS[idx];
+  answers[idx] = i;
+  var btns = $("q-opts").querySelectorAll(".opt");
+  for(var k = 0; k < btns.length; k++) btns[k].classList.remove("sel");
+  btns[i].classList.add("sel");
+  setTimeout(nextQuestion, 260);
+}
+
+function toggleMulti(i){
+  var q = QUESTIONS[idx];
+  var cur = answers[idx];
+  if(!Array.isArray(cur)) cur = [];
+  var pos = cur.indexOf(i);
+  if(pos > -1){
+    cur.splice(pos, 1);
+  } else {
+    if(cur.length >= 3) return;
+    cur.push(i);
+  }
+  answers[idx] = cur;
+  var btns = $("q-opts").querySelectorAll(".opt");
+  for(var k = 0; k < btns.length; k++){
+    btns[k].classList.toggle("sel", cur.indexOf(k) > -1);
+  }
+  $("next-btn").disabled = cur.length === 0;
+  // 选满后自动前进
+  if(cur.length === 3) setTimeout(nextQuestion, 300);
+}
+
+function nextQuestion(){
+  var q = QUESTIONS[idx];
+  var ans = answers[idx];
+  if(!q.multi && ans === null) return;
+  if(q.multi && (!Array.isArray(ans) || !ans.length)) return;
+  if(idx < QUESTIONS.length - 1){
+    idx++;
+    renderQuestion();
+  } else {
+    showResult();
+  }
+}
+
+function prevQuestion(){
+  if(idx === 0) return;
+  idx--;
+  renderQuestion();
+}
+
+/* ============================================================
+   打分
+   ============================================================ */
+function computeTargets(){
+  var sums = {}, counts = {}, weights = {}, industry = null;
+  AXIS_KEYS.forEach(function(k){ sums[k] = 0; counts[k] = 0; weights[k] = AXES[k].w; });
+
+  QUESTIONS.forEach(function(q, qi){
+    var ans = answers[qi];
+    if(ans === null || ans === undefined) return;
+    if(q.multi){
+      if(Array.isArray(ans)){
+        ans.forEach(function(oi){
+          var ax = q.opts[oi].axis;
+          if(ax && weights[ax] !== undefined) weights[ax] += 0.55;
+        });
+      }
+      return;
+    }
+    var o = q.opts[ans];
+    if(o.ind) industry = o.ind;
+    var v = o.v || {};
+    for(var k in v){
+      if(sums[k] === undefined) continue;
+      sums[k] += v[k];
+      counts[k] += 1;
+    }
+  });
+
+  var targets = {};
+  AXIS_KEYS.forEach(function(k){
+    targets[k] = counts[k] ? sums[k] / counts[k] : 5;
+    targets[k] = Math.max(0, Math.min(10, targets[k]));
+  });
+
+  return {targets:targets, weights:weights, industry:industry};
+}
+
+function scoreCity(city, targets, weights, industry){
+  var diffSum = 0, wSum = 0;
+  AXIS_KEYS.forEach(function(k){
+    diffSum += weights[k] * Math.abs(targets[k] - city.v[k]);
+    wSum += weights[k];
+  });
+  var match = 100 - (diffSum / (wSum * 10)) * 100;
+  if(industry && city.industries.indexOf(industry) > -1) match += 6;
+  return Math.max(18, Math.min(99, match));
+}
+
+function buildRanking(){
+  var ctx = computeTargets();
+  return CITIES.map(function(c){
+    return {
+      city:c,
+      score: scoreCity(c, ctx.targets, ctx.weights, ctx.industry),
+      ctx: ctx
+    };
+  }).sort(function(a,b){ return b.score - a.score; });
+}
+
+/* ============================================================
+   雷达图
+   ============================================================ */
+function radarSVG(targets, cityV){
+  var n = AXIS_KEYS.length, S = 360, cx = 180, cy = 180, R = 108;
+  var ang = function(i){ return -Math.PI/2 + i * 2 * Math.PI / n; };
+  var P = function(i, val){
+    var r = R * Math.max(val,0) / 10;
+    return (cx + Math.cos(ang(i)) * r).toFixed(1) + "," + (cy + Math.sin(ang(i)) * r).toFixed(1);
+  };
+  var s = "";
+  [2,4,6,8,10].forEach(function(l){
+    var pts = AXIS_KEYS.map(function(k,i){ return P(i,l); }).join(" ");
+    s += '<polygon points="' + pts + '" fill="none" stroke="#e4ded1" stroke-width="1"/>';
+  });
+  AXIS_KEYS.forEach(function(k,i){
+    var x = (cx + Math.cos(ang(i)) * R).toFixed(1);
+    var y = (cy + Math.sin(ang(i)) * R).toFixed(1);
+    s += '<line x1="' + cx + '" y1="' + cy + '" x2="' + x + '" y2="' + y + '" stroke="#ece6da" stroke-width="1"/>';
+  });
+  var cityPts = AXIS_KEYS.map(function(k,i){ return P(i, cityV[k]); }).join(" ");
+  var youPts  = AXIS_KEYS.map(function(k,i){ return P(i, targets[k]); }).join(" ");
+  s += '<polygon points="' + cityPts + '" fill="rgba(31,95,79,.16)" stroke="#1f5f4f" stroke-width="2"/>';
+  s += '<polygon points="' + youPts + '" fill="none" stroke="#c86a3c" stroke-width="1.8" stroke-dasharray="5 4"/>';
+
+  AXIS_KEYS.forEach(function(k,i){
+    var x = cx + Math.cos(ang(i)) * (R + 26);
+    var y = cy + Math.sin(ang(i)) * (R + 24);
+    var cos = Math.cos(ang(i));
+    var anchor = Math.abs(cos) < 0.28 ? "middle" : (cos > 0 ? "start" : "end");
+    s += '<text x="' + x.toFixed(0) + '" y="' + (y + 4).toFixed(0) + '" text-anchor="' + anchor +
+         '" font-size="12" fill="#5f6a62" font-family="Noto Sans SC,sans-serif">' + AXES[k].label + '</text>';
+  });
+  return '<svg viewBox="0 0 ' + S + ' ' + S + '" class="radar" role="img" aria-label="你的偏好与城市特征的八维对比雷达图">' + s + '</svg>';
+}
+
+/* ============================================================
+   结果渲染
+   ============================================================ */
+function personaBlock(targets){
+  var list = AXIS_KEYS.map(function(k){
+    return {k:k, dev:Math.abs(targets[k] - 5), high:targets[k] > 5};
+  }).sort(function(a,b){ return b.dev - a.dev; }).slice(0,3);
+  var names = list.map(function(o){ return AXES[o.k][o.high ? "high" : "low"]; });
+  var detail = list.map(function(o){
+    return "「" + AXES[o.k].label + "」上你偏向「" + AXES[o.k][o.high ? "high" : "low"] + "」";
+  }).join("；");
+  return '<div class="persona">' +
+    '<p class="persona-title">你像是 <em>' + names.join(" × ") + '</em> 的组合</p>' +
+    '<p>' + detail + '。这决定了哪座城市的默认设定和你最省力。</p>' +
+  '</div>';
+}
+
+function axisBars(targets, cityV){
+  var rows = AXIS_KEYS.map(function(k){
+    var t = targets[k], c = cityV[k];
+    return '<div class="axis-row">' +
+      '<span class="al">' + AXES[k].label + '</span>' +
+      '<div class="axis-track"><i class="fill" style="width:' + (c*10) + '%"></i>' +
+        '<b class="dot" style="left:' + (t*10) + '%"></b></div>' +
+      '<span class="av">你 ' + t.toFixed(1) + ' / 城 ' + c + '</span>' +
+    '</div>';
+  }).join("");
+  return '<div class="axis-list">' + rows + '</div>' +
+    '<p style="font-size:11.5px;color:#98a29a;margin-top:14px">绿色条是城市在该维度的取值，橘点是你的偏好位置；两者越靠近，你在那儿越不用「改自己」。</p>';
+}
+
+function pointBlock(targets, city){
+  var diffs = AXIS_KEYS.map(function(k){ return {k:k, d:Math.abs(targets[k] - city.v[k])}; });
+  var good = diffs.slice().sort(function(a,b){ return a.d - b.d; }).slice(0,3);
+  var bad  = diffs.slice().sort(function(a,b){ return b.d - a.d; }).slice(0,2);
+
+  var goodHTML = good.map(function(o){
+    return '<div class="point"><div class="pt-h"><i></i><span>契合 · ' + AXES[o.k].label + '</span></div>' +
+      '<p>你偏好「' + axisWord(o.k, targets[o.k]) + '」，而' + city.name + '给的正是「' + axisWord(o.k, city.v[o.k]) + '」，这一项几乎不用适应。</p></div>';
+  }).join("");
+
+  var badHTML = bad.map(function(o){
+    return '<div class="point bad"><div class="pt-h"><i></i><span>需要适应 · ' + AXES[o.k].label + '</span></div>' +
+      '<p>你想要的是「' + axisWord(o.k, targets[o.k]) + '」，这里更偏「' + axisWord(o.k, city.v[o.k]) + '」，前半年会有明显的拧巴感。</p></div>';
+  }).join("");
+
+  return '<div class="point-grid">' + goodHTML + badHTML + '</div>';
+}
+
+function statBlock(city){
+  return '<div class="stats">' +
+    '<div class="stat"><span>房租参考</span><b>' + city.rent + '</b></div>' +
+    '<div class="stat"><span>月支出估算（含房租）</span><b>' + city.spend + '</b></div>' +
+    '<div class="stat"><span>通勤体感</span><b>' + city.commute + '</b></div>' +
+    '<div class="stat"><span>气候要点</span><b>' + city.climate + '</b></div>' +
+  '</div>';
+}
+
+function altBlock(rank, from, to){
+  var items = rank.slice(from, to).map(function(r){
+    var ctx = r.ctx, c = r.city;
+    var diffs = AXIS_KEYS.map(function(k){ return {k:k, d:Math.abs(ctx.targets[k] - c.v[k])}; });
+    var best = diffs.sort(function(a,b){ return a.d - b.d; })[0];
+    return '<div class="alt-card">' +
+      '<div class="alt-top"><b>' + c.name + '</b><i>' + Math.round(r.score) + '%</i></div>' +
+      '<div class="alt-bar"><i style="width:' + Math.round(r.score) + '%"></i></div>' +
+      '<p>' + c.oneLiner + '</p>' +
+      '<p style="color:#8a948c;font-size:12.5px">亮点：' + AXES[best.k].label + '刚好对上；注意：' + c.cons[0] + '。</p>' +
+    '</div>';
+  }).join("");
+  return '<div class="alt">' + items + '</div>';
+}
+
+function rankBlock(rank){
+  return '<div class="rank-list">' + rank.map(function(r, i){
+    var cls = i === 0 ? "rank-row top" : (i === rank.length - 1 ? "rank-row last" : "rank-row");
+    return '<div class="' + cls + '">' +
+      '<span class="rn">' + (i+1) + '</span>' +
+      '<span class="rk">' + r.city.name + '</span>' +
+      '<span class="rt"><i style="width:' + Math.round(r.score) + '%"></i></span>' +
+      '<span class="rv">' + Math.round(r.score) + '%</span>' +
+    '</div>';
+  }).join("") + '</div>';
+}
+
+function showResult(){
+  var rank = buildRanking();
+  var top = rank[0], second = rank[1], third = rank[2], last = rank[rank.length - 1];
+  var city = top.city, ctx = top.ctx;
+  var score = Math.round(top.score);
+
+  var html = "";
+
+  // 主卡
+  html += '<div class="card hero">' +
+    '<div class="hero-top">' +
+      '<div class="ring" id="match-ring" style="--p:0"><div class="ring-in"><b id="match-num">0</b><span>适配度</span></div></div>' +
+      '<div class="hero-main">' +
+        '<div class="city-name">' + city.name + '<s>' + city.en + '</s></div>' +
+        '<p class="city-line">' + city.oneLiner + '</p>' +
+        '<div class="chips">' + city.tags.map(function(t){ return '<b>' + t + '</b>'; }).join("") +
+          '<b class="warm">建议优先考虑</b></div>' +
+      '</div>' +
+    '</div>' +
+  '</div>';
+
+  // 画像
+  html += '<div class="card sec">' +
+    '<div class="sec-h"><s></s><h3>你的偏好画像</h3><span>来自 20 道题</span></div>' +
+    personaBlock(ctx.targets) +
+  '</div>';
+
+  // 契合与摩擦
+  html += '<div class="card sec">' +
+    '<div class="sec-h"><s></s><h3>为什么是' + city.name + '</h3><span>契合 3 项 / 摩擦 2 项</span></div>' +
+    pointBlock(ctx.targets, city) +
+  '</div>';
+
+  // 生活成本画像
+  html += '<div class="card sec">' +
+    '<div class="sec-h"><s></s><h3>在那儿生活，大概是什么样</h3><span>公开资料参考区间</span></div>' +
+    statBlock(city) +
+  '</div>';
+
+  // 雷达
+  html += '<div class="card sec">' +
+    '<div class="sec-h"><s></s><h3>八维对照</h3><span>橘虚线是你，绿面是城市</span></div>' +
+    '<div class="radar-wrap">' + radarSVG(ctx.targets, city.v) +
+      '<div class="legend"><b><i class="dash"></i><span>你的偏好</span></b><b><i class="solid"></i><span>' + city.name + '的取值</span></b></div>' +
+    '</div>' +
+    axisBars(ctx.targets, city.v) +
+  '</div>';
+
+  // 备选
+  html += '<div class="card sec">' +
+    '<div class="sec-h"><s></s><h3>两个备选城市</h3><span>同样的偏好，不同的味道</span></div>' +
+    altBlock(rank, 1, 3) +
+  '</div>';
+
+  // 谨慎
+  html += '<div class="card sec">' +
+    '<div class="sec-h"><s></s><h3>最不契合的一座</h3><span>' + Math.round(last.score) + '% · 谨慎考虑</span></div>' +
+    '<div class="persona">' +
+      '<p class="persona-title" style="color:#8c4a24">' + last.city.name + '</p>' +
+      '<p>' + last.city.oneLiner + ' 对你来说，主要的不合来自：' +
+        last.city.cons.join("；") + '。</p>' +
+      '<p>不是不能去，而是你到了那儿，可能要用两三年去适应它的默认设定。' +
+        '如果确实要去（比如工作需要），把「' + last.city.advice + '」当成第一条落地清单。</p>' +
+    '</div>' +
+  '</div>';
+
+  // 行动建议
+  html += '<div class="card sec">' +
+    '<div class="sec-h"><s></s><h3>落地前的三件事</h3><span>别只凭感觉搬</span></div>' +
+    '<div class="tips">' +
+      '<div class="tip"><span class="tn">1</span><p>' + city.advice + '</p></div>' +
+      '<div class="tip"><span class="tn">2</span><p>先去住 3–7 天，工作日早晚各走一次通勤路线，比看房更重要。</p></div>' +
+      '<div class="tip"><span class="tn">3</span><p>按当地行情核一遍收入：房租 + 通勤 + 日常餐饮，算出真实可支配，再和现在的城市对比。</p></div>' +
+    '</div>' +
+  '</div>';
+
+  // 完整排名
+  html += '<div class="card sec">' +
+    '<div class="sec-h"><s></s><h3>16 座城市完整排名</h3><span>你的偏好打分</span></div>' +
+    rankBlock(rank) +
+    '<p style="font-size:11.5px;color:#98a29a;margin-top:14px">第二位 ' + second.city.name + ' ' + Math.round(second.score) + '%，第三位 ' +
+      third.city.name + ' ' + Math.round(third.score) + '%。前几名差距小于 5% 时，说明你和它们都挺合，可以按工作机会再决定。</p>' +
+  '</div>';
+
+  // 底部动作
+  html += '<div class="foot-actions">' +
+    '<button class="btn btn-primary" id="again-btn"><span>重新测一次</span></button>' +
+    '<button class="btn btn-ghost" id="copy-btn" type="button">复制结果文案</button>' +
+  '</div>';
+  html += '<p class="disclaimer">适配度由 8 个维度的偏好向量与城市取值计算得出，城市数据为公开资料整理的生活参考区间，会随年份变化。<br>这是一份帮助你梳理取舍的趣味测试，不是对你人生的判定。</p>';
+
+  $("result-root").innerHTML = html;
+  showView("result");
+
+  // 环动画 + 数字
+  var ring = $("match-ring");
+  var numEl = $("match-num");
+  var t0 = null, dur = 900;
+  function step(ts){
+    if(t0 === null) t0 = ts;
+    var p = Math.min(1, (ts - t0) / dur);
+    var eased = 1 - Math.pow(1 - p, 3);
+    var val = score * eased;
+    numEl.textContent = Math.round(val);
+    ring.style.setProperty("--p", val.toFixed(2));
+    if(p < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+
+  $("again-btn").addEventListener("click", startQuiz);
+
+  $("copy-btn").addEventListener("click", function(){
+    var txt = "我的城市适配度：" + city.name + " " + score + "%（备选 " + second.city.name + " " +
+      Math.round(second.score) + "%、" + third.city.name + " " + Math.round(third.score) +
+      "%）。偏好：" + AXES[AXIS_KEYS[0]].label + "等 8 个维度。你适合哪座城市？";
+    var btn = this;
+    function done(label){
+      btn.textContent = label;
+      setTimeout(function(){ btn.textContent = "复制结果文案"; }, 1600);
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(function(){ done("已复制，去粘贴吧"); }, function(){ done("复制失败，请手动选择"); });
+    } else {
+      done("复制失败，请手动选择");
+    }
+  });
+}
+
+/* ============================================================
+   事件绑定
+   ============================================================ */
+$("start-btn").addEventListener("click", startQuiz);
+$("back-btn").addEventListener("click", prevQuestion);
+$("next-btn").addEventListener("click", nextQuestion);
+
+document.addEventListener("keydown", function(e){
+  if(currentView !== "quiz") return;
+  var q = QUESTIONS[idx];
+  var n = parseInt(e.key, 10);
+  if(!n || isNaN(n)) return;
+  if(n < 1 || n > q.opts.length) return;
+  if(q.multi) toggleMulti(n - 1);
+  else selectSingle(n - 1);
+});
+</script>
+</body>
+</html>
